@@ -1,0 +1,28 @@
+% Canonical cycle of focused-attention meditation. Requires tikz and the arrows.meta library:
+%   \usepackage{tikz}  \usetikzlibrary{arrows.meta}
+% Include inside a figure: \input{figures/fig1-tikz.tex}
+
+\begingroup
+\resizebox{0.9\textwidth}{!}{%
+\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,
+  regime/.style={rounded corners=6pt,line width=1pt,draw=black!60,fill=black!4,
+    align=center,inner sep=6pt,text width=5.4cm,minimum height=2cm},
+  flow/.style={draw=black!60,line width=1.6pt,-{Stealth[length=3.2mm]}},
+  trans/.style={font=\sffamily\small,text=black!75}
+]
+% ---------------------------------------------------------------- regimes
+\node[regime] (bf) at (0,3)      {\textbf{Breath Focus (BF)}\\[3pt]{\footnotesize\itshape sustained attention on the breath}};
+\node[regime] (mw) at (5.5,6.2)  {\textbf{Mind Wandering (MW)}\\[3pt]{\footnotesize\itshape attention involuntarily drifts}};
+\node[regime] (ma) at (11,3)     {\textbf{Meta Awareness (MA)}\\[3pt]{\footnotesize\itshape recognition of the lapse develops}};
+\node[regime] (ra) at (5.5,-.2)  {\textbf{Redirect Attention (RA)}\\[3pt]{\footnotesize\itshape attention returns to the breath}};
+% ---------------------------------------------------------------- transitions
+\draw[flow] (bf.north) to[bend left=30] (mw.west);
+\draw[flow] (mw.east)  to[bend left=30] (ma.north);
+\draw[flow] (ma.south) to[bend left=30] (ra.east);
+\draw[flow] (ra.west)  to[bend left=30] (bf.south);
+\node[trans,anchor=east,align=right] at (0,5.7)   {Attention\\drifts};
+\node[trans,anchor=west,align=left]  at (11,5.7)  {Recognition\\begins};
+\node[trans,anchor=west,align=left]  at (11,.2)   {Disengage\\from distraction};
+\node[trans,anchor=east,align=right] at (0,.2)    {Return focus\\to the breath};
+\end{tikzpicture}}
+\endgroup

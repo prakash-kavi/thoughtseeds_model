@@ -1,0 +1,128 @@
+% Conceptual architecture. Requires graphicx, tikz and the arrows.meta library:
+%   \usepackage{tikz}  \usetikzlibrary{arrows.meta}
+% Include inside a figure: \input{figures/fig2-tikz.tex}
+
+\begingroup
+\definecolor{conceptNeural}{HTML}{18365B}
+\definecolor{conceptLatent}{HTML}{426B35}
+\definecolor{conceptMeta}{HTML}{CB682A}
+\definecolor{conceptUp}{HTML}{B43B37}
+\definecolor{conceptDown}{HTML}{1976A3}
+\definecolor{conceptBlanket}{HTML}{806184}
+\resizebox{0.93\linewidth}{!}{%
+\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,
+  shell/.style={rounded corners=12pt,line width=1.4pt},
+  box/.style={rounded corners=5pt,line width=.9pt,fill=white,
+    align=center,inner sep=7pt},
+  sb/.style={box,draw=conceptMeta,inner sep=3pt,minimum width=4cm,minimum height=1cm},
+  up/.style={draw=conceptUp,line width=1.2pt,-{Stealth[length=2.5mm]}},
+  down/.style={draw=conceptDown,line width=1.2pt,-{Stealth[length=2.5mm]}},
+  flow/.style={draw=black!55,line width=1pt,-{Stealth[length=2mm]}},  exchange/.style={draw=conceptBlanket,line width=1.1pt,-{Stealth[length=2.5mm]}},
+  heading/.style={align=center,font=\sffamily\bfseries\normalsize},
+  note/.style={font=\sffamily\footnotesize},
+  tag/.style={font=\sffamily\footnotesize\itshape,align=center},
+  lbl/.style={align=center,font=\sffamily\bfseries\small}
+]
+% ---------------------------------------------------------------- nested shells
+\draw[shell,draw=conceptNeural,fill=conceptNeural!3] (0,0)     rectangle (13.2,16.6);
+\draw[shell,draw=conceptLatent,fill=conceptLatent!5] (.5,4.1)  rectangle (12.7,16.1);
+\draw[shell,draw=conceptMeta,fill=conceptMeta!6]     (1,9.8)   rectangle (12.2,15.6);
+
+% ---------------------------------------------------------------- Layer 3
+\node[heading,text=conceptMeta] at (6.6,15.0) {Layer 3: Metacognition};
+
+\node[box,draw=conceptMeta,minimum width=3.99cm,minimum height=3.6cm] (workspace) at (3.35,12.3) {};
+\begin{scope}[shift={(3.35,12.3)}]
+  \node[lbl,text=black] at (0,1.15) {Global workspace};
+  \node[tag] at (0,.45) {what is experienced};
+  \node[note] at (0,-.45) {Accessed thoughtseed};
+  \fill[conceptMeta] (0,-1.4) circle (.16);
+\end{scope}
+
+\node[sb,minimum width=4.2cm,minimum height=1.5cm] (mon) at (9.6,13.5)
+  {\textbf{Monitoring clarity}\\[1pt]{\footnotesize\itshape how well attention is monitored}\\[1pt]{\footnotesize graded}};
+\node[sb,minimum width=4.2cm,minimum height=1.5cm,fill=conceptMeta!10] (det) at (9.6,11.3)
+  {\textbf{Recognition of the lapse}\\[1pt]{\footnotesize\itshape whether the lapse is known}\\[1pt]{\footnotesize discrete}};
+\draw[flow] (mon.south) -- (det.north);
+\draw[flow] (workspace.east |- det.west) -- (det.west)
+  node[midway,above=1pt,note,align=center] {Experienced\\content};
+
+\draw[up] (8.6,7.6) |- (12.45,8.15) |- (mon.east);
+\node[note,anchor=south,align=center] at (11.65,8.22) {Inferred\\activity};
+\node[tag,text=conceptMeta,anchor=west] at (3.95,10.12) {capacity-limited access};
+
+% ---------------------------------------------------------------- Layer 2
+\node[heading,text=conceptLatent,align=center] at (7.4,8.85) {Layer 2: Low-dimensional\\latent causes};
+\draw[box,draw=conceptLatent,fill=white] (1.2,4.55) rectangle (8.8,7.6);
+\node[heading,text=conceptLatent,font=\sffamily\bfseries\small] at (6,7.2) {Thoughtseed repertoire};
+\node[tag,text=conceptLatent] at (5,4.33) {small context-active subset (cf.\ consciousness prior)};
+
+\node[box,draw=conceptLatent,minimum width=3.3cm,minimum height=1.9cm] (activecontents) at (3.35,5.7) {};
+\begin{scope}[shift={(3.35,5.7)}]
+  \node[lbl,text=black] at (0,.3) {Context-active\\thoughtseeds};
+  \fill[conceptLatent!85] (-1.15,-.55) circle (.15) (-.7,-.55) circle (.15) (-.25,-.55) circle (.15);
+  \fill[conceptMeta] (.2,-.55) circle (.15);
+  \fill[conceptLatent!85] (1.05,-.55) +(0,.19) -- +(.19,0) -- +(0,-.19) -- +(-.19,0) -- cycle;
+\end{scope}
+
+\node[box,dashed,draw=conceptLatent,minimum width=3cm,minimum height=1.9cm] (dormant) at (7,5.7) {};
+\begin{scope}[shift={(7,5.7)}]
+  \node[align=center] at (0,.3) {Dormant\\thoughtseeds};
+  \draw[conceptLatent!70,dashed,line width=.7pt] (-.9,-.55) circle (.15) (-.3,-.55) circle (.15)
+                                                 (.3,-.55) circle (.15) (.9,-.55) circle (.15);
+\end{scope}
+
+\node[box,draw=conceptLatent,minimum width=2.8cm,minimum height=2.4cm] (fwd) at (10.45,6.0) {};
+\begin{scope}[shift={(10.45,6.0)}]
+  \node[lbl,text=black] at (0,.45) {Descending\\control};
+  \node[note] at (0,-.35) {regulation of};
+  \node[note] at (0,-.7) {attention};
+\end{scope}
+
+\fill[white] (2.15,8) -- (3.05,9.6) -- (3.05,10.5) -- (3.65,10.5) -- (3.65,9.6) -- (4.55,8) -- cycle;
+\draw[conceptMeta,line width=.9pt,rounded corners=1.5pt]
+  (3.05,10.5) -- (3.05,9.6) -- (2.15,8) -- (4.55,8) -- (3.65,9.6) -- (3.65,10.5);
+\fill[conceptLatent!85] (2.85,8.4) circle (.13) (3.35,8.4) circle (.13) (3.85,8.4) circle (.13);
+\draw[up] (3.35,6.65) -- (3.35,7.95);
+\node[anchor=west,note] at (4.8,7.95) {Candidate contents};
+\draw[down,-] (10.6,10.55) -- (10.6,8.3);
+\draw[down] (10.6,8.0) -- (10.6,7.2);
+
+% ---------------------------------------------------------------- Layer 1
+\node[heading,text=conceptNeural] at (6.6,3.5) {Layer 1: High-dimensional brain networks};
+\node[text=conceptNeural] at (6.6,2.95) {Neuronal substrate};
+\node[box,draw=conceptNeural,text width=3.6cm,minimum height=2cm] at (3.4,1.45)
+  {\textbf{Network activation\\profiles}\\[6pt]seven large-scale\\networks};
+\node[box,draw=conceptNeural,text width=2.3cm,minimum height=2cm] at (10.65,1.45)
+  {\textbf{Regime transitions}\\[4pt]{\footnotesize dwell-time\\distributions and\\transition table}};
+\node[box,dashed,draw=conceptNeural,text width=2.9cm,minimum height=2cm] at (7.45,1.45)
+  {Superordinate ensembles\\of neuronal packets\\[4pt]{\footnotesize\itshape conceptual motivation}};
+\draw[up] (.9,1.45) |- (1.2,6.1);
+\draw[down] (fwd.east) -- (12.3,6.0) -- (12.3,1.45);
+\node[heading,text=conceptNeural,font=\sffamily\bfseries\small] at (6.6,-.5)
+  {Internal states of the agent};
+
+% ---------------------------------------------------------------- Markov blanket and environment
+\draw[shell,dashed,draw=conceptBlanket,fill=conceptBlanket!5] (13.6,0) rectangle (17,4.3);
+\node[lbl,text width=3cm,text=conceptBlanket] at (15.3,3.45) {Markov blanket\\of the agent};
+\node[box,dashed,draw=conceptBlanket,text width=2.3cm,minimum height=1cm] (sensory) at (15.3,2.2) {Sensory states};
+\node[box,dashed,draw=conceptBlanket,text width=2.3cm,minimum height=1cm] (actions) at (15.3,.8) {Active states};
+\node[box,dashed,draw=black!55,text width=2.1cm,minimum height=3.1cm] (environment) at (19.1,1.5)
+  {\textbf{External}\\\textbf{states}\\[5pt](environment)};
+\draw[exchange] (environment.west |- sensory.east) -- (sensory.east);
+\draw[exchange] (sensory.west) -- (13.2,2.2);
+\draw[exchange] (13.2,.8) -- (actions.west);
+\draw[exchange] (actions.east) -- (environment.west |- actions.east);
+
+% ---------------------------------------------------------------- Key
+\draw[up] (13.5,9.9) -- (14.4,9.9);
+\node[anchor=west,note] at (14.55,9.9) {Ascending evidence (perception)};
+\draw[down] (14.4,9.3) -- (13.5,9.3);
+\node[anchor=west,note] at (14.55,9.3) {Descending control (action)};
+\draw[box,draw=black!60,inner sep=0pt] (13.5,8.5) rectangle (14.4,8.9);
+\node[anchor=west,note] at (14.55,8.7) {Simulated};
+\draw[box,dashed,draw=black!60,inner sep=0pt] (13.5,7.9) rectangle (14.4,8.3);
+\node[anchor=west,note] at (14.55,8.1) {Conceptual, not simulated};
+\end{tikzpicture}%
+}
+\endgroup

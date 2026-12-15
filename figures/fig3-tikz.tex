@@ -1,0 +1,161 @@
+% Implemented model: signal flow and update order (Fig. 3). Companion to fig2-tikz.tex.
+% Requires tikz with the arrows.meta library and amsmath (\boldsymbol):
+%   \usepackage{tikz}  \usetikzlibrary{arrows.meta}
+% Include inside a figure: \input{figures/fig3-tikz.tex}
+\begingroup
+\definecolor{conceptNeural}{HTML}{18365B}
+\definecolor{conceptLatent}{HTML}{426B35}
+\definecolor{conceptMeta}{HTML}{CB682A}
+\definecolor{conceptUp}{HTML}{B43B37}
+\definecolor{conceptDown}{HTML}{1976A3}
+\definecolor{learnedFill}{HTML}{F6E7A8}
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,
+  shell/.style={rounded corners=12pt,line width=1.4pt},
+  box/.style={rounded corners=5pt,line width=.9pt,fill=white,align=center,inner sep=3pt},
+  cfg/.style={fill=black!12},
+  lrn/.style={fill=learnedFill},
+  tagbox/.style={box,inner sep=1.5pt,font=\sffamily\footnotesize},
+  up/.style={draw=conceptUp,line width=1.2pt,-{Stealth[length=2.5mm]}},
+  down/.style={draw=conceptDown,line width=1.2pt,-{Stealth[length=2.5mm]}},
+  flow/.style={draw=black!55,line width=1pt,-{Stealth[length=2mm]}},
+  heading/.style={font=\sffamily\bfseries\normalsize,align=left,anchor=west},
+  boxhead/.style={font=\sffamily\bfseries\small,align=center},
+  note/.style={font=\sffamily\footnotesize},
+  tag/.style={font=\sffamily\footnotesize\itshape},
+  lab/.style={font=\sffamily\footnotesize,inner sep=1pt,fill=white,fill opacity=.85,text opacity=1},
+  badge/.style={circle,fill=black!75,text=white,inner sep=0pt,minimum size=.55cm,
+    font=\sffamily\bfseries\footnotesize}
+]
+% ---------------------------------------------------------------- lanes (tints as in Fig. 2)
+\draw[shell,draw=conceptNeural,fill=conceptNeural!3] (0,0)    rectangle (22.4,3.4);
+\draw[shell,draw=conceptLatent,fill=conceptLatent!5] (0,4.2)  rectangle (22.4,11.6);
+\draw[shell,draw=conceptMeta,fill=conceptMeta!6]     (0,12.2) rectangle (22.4,16.6);
+\node[heading,text=conceptMeta]   at (.4,16.15) {Layer 3: Metacognition};
+\node[heading,text=conceptLatent] at (.4,4.65)  {Layer 2: Low-dimensional latent causes};
+\node[heading,text=conceptNeural] at (.4,3.0)   {Layer 1: High-dimensional brain networks};
+
+% ================================================================ Layer 1
+\node[box,draw=conceptNeural,minimum width=7.4cm,minimum height=2.1cm] (net) at (5.1,1.35)
+  {\textbf{Network activity} $\mathbf{x}_t$\\[1pt]{\footnotesize\itshape characteristic activation profiles}};
+\node[box,cfg,draw=conceptNeural,minimum width=2.6cm,minimum height=2.1cm] (att) at (10.75,1.35)
+  {\textbf{Network}\\\textbf{attractors}\\[1pt]$\boldsymbol{\mu}_x(s)$\\{\footnotesize\itshape configured}};
+\node[box,draw=conceptNeural,minimum width=8.6cm,minimum height=2.1cm] (reg1) at (17.5,1.35) {};
+\begin{scope}[shift={(17.5,1.35)}]
+  \node[boxhead] at (0,.72) {Regime $s_t$};
+  \node[tag] at (0,.30) {exit lowered by broadcast stabilization $S_t$};
+  \node[tag] at (0,-.04) {in MA, exit odds scaled by $\Lambda_t$, successor from $P(\pi)$};
+  \node[box,cfg,draw=conceptNeural,inner sep=2pt,font=\sffamily\footnotesize\itshape] at (0,-.68)
+    {configured dwell-time distributions and transition table};
+\end{scope}
+\draw[flow] (reg1.west) -- (att.east);
+\draw[flow] (att.west) -- (net.east);
+
+% ================================================================ Layer 2
+\node[box,draw=conceptLatent,minimum width=3.0cm,minimum height=2.2cm] (rho) at (2.0,7.25) {};
+\node[boxhead] at (2.0,7.95) {Regime belief};
+\node[box,cfg,draw=conceptLatent,inner sep=2pt,font=\sffamily\footnotesize\itshape] at (2.0,6.75)
+  {configured\\transition model};
+
+\draw[box,draw=conceptLatent] (4.0,5.8) rectangle (11.6,9.9);
+\node[boxhead] at (7.8,9.6) {Content inference};
+\node[note,align=center] at (8.15,8.95) {switching Kalman filter};
+\node[box,draw=conceptLatent,minimum width=3.4cm,minimum height=2.1cm] (zs) at (6.0,7.25) {};
+\node[boxhead] at (6.0,7.65) {Context-active\\thoughtseeds};
+\node at (6.0,7.0) {$\mathbf{z}^{*}_t$};
+\fill[conceptLatent!85] (5.2,6.62) circle (.11) (5.5,6.62) circle (.11) (5.8,6.62) circle (.11);
+\fill[conceptMeta] (6.1,6.62) circle (.11);
+\fill[conceptLatent!85] (6.75,6.62) +(0,.14) -- +(.14,0) -- +(0,-.14) -- +(-.14,0) -- cycle;
+\node[tagbox,lrn,draw=conceptLatent] (dec) at (5.15,6.2) {decoder, precision};
+\draw[flow] (dec.west) -- ++(-0.3,0) |- ([yshift=-5mm]rho.east);
+\node[box,cfg,draw=conceptLatent,minimum width=2.6cm,minimum height=2.1cm] (pri) at (9.9,7.25)
+  {\textbf{Content}\\\textbf{priors}\\[1pt]{\footnotesize\itshape configured}};
+\draw[flow] (pri.west) -- (zs.east);
+\draw[flow] (rho.east) -- (zs.west);
+
+\node[box,draw=conceptLatent,minimum width=4cm,minimum height=2.4cm] (ctl) at (19.6,7.6)
+  {\textbf{Descending control}\\[1pt]{\footnotesize $o_t$, $D_t$, $P(\pi)$, $\Lambda_t$}};
+
+% ================================================================ Layer 3
+\node[box,lrn,draw=conceptMeta,minimum width=2.1cm,minimum height=2.0cm] (beta) at (1.85,14.1)
+  {\textbf{Access}\\\textbf{prior} $\boldsymbol{\beta}$\\[1pt]{\footnotesize\itshape learned}};
+\node[box,draw=conceptMeta,minimum width=3.4cm,minimum height=2.6cm] (ws) at (5.2,14.1)
+  {\textbf{Global workspace}\\[1pt]$o_t$\\{\footnotesize\itshape accessed thoughtseed}\\[14pt]};
+\fill[conceptMeta] (5.2,13.25) circle (.14);
+\draw[flow] (beta.east) -- (ws.west);
+\node[box,draw=conceptMeta,minimum width=3.4cm,minimum height=2.6cm] (mon) at (10.2,14.1)
+  {\textbf{Monitoring clarity}\\[1pt]$m_t$\\[1pt]{\footnotesize check interval $e_t$}\\[6pt]};
+\node[tagbox,lrn,draw=conceptMeta] at (10.55,12.8) {access counts, $m_{\mathrm{rest}}$};
+\node[box,fill=conceptMeta!10,draw=conceptMeta,minimum width=3.5cm,minimum height=2.6cm] (rec) at (14.9,14.1)
+  {\textbf{Lapse belief}\\\textbf{and detection}\\[1pt]{\footnotesize belief $q_t$, evidence $R_t$}\\
+   {\footnotesize indicator $D_t$ and its onset}};
+\node[box,draw=conceptMeta,minimum width=3.7cm,minimum height=2.6cm] (pol) at (19.6,14.1)
+  {\textbf{Return policy}\\[1pt]$P(\pi)$\\
+   {\footnotesize precision $\gamma_t=D_t\,m_tq_t$}\\[8pt]};
+\node[tagbox,lrn,draw=conceptMeta] at (20.3,12.8) {learned habit $E$};
+\draw[flow] ([yshift=-4mm]mon.west) -- ([yshift=-4mm]ws.east);
+\draw[flow] ([yshift=7mm]ws.east) -- ([yshift=7mm]mon.west) node[lab,midway,above=2pt] {$o_t$};
+\node[lab,align=center] at (7.7,14.0) {$m_{t-1}$};
+\draw[flow] (mon.east) -- (rec.west) node[lab,midway,above=2pt,align=center] {$m_{t-1}$\\{\scriptsize for $q_t$}}
+  node[lab,midway,below=2pt,align=center] {$m_t$\\{\scriptsize for $D_t$}};
+\draw[flow] (mon.north) -- ++(0,0.5) coordinate (policyClarityTurn)
+  -- (policyClarityTurn -| pol.north) node[lab,midway,above=2pt] {$m_t$}
+  -- (pol.north);
+\draw[flow] (rec.east) -- (pol.west) node[lab,midway,above=2pt] {$q_t$}
+  node[lab,midway,below=2pt] {$D_t$};
+
+% ================================================================ ascending evidence (red)
+\draw[up] (8.3,2.4) -- (8.3,5.8);
+\node[lab,anchor=west] at (8.4,3.8) {$\mathbf{x}_t$};
+\draw[up] (8.3,5.3) -| (rho.south);
+\draw[up] (6.4,8.3) -- (6.4,12.8);
+\node[lab,anchor=east] at (6.3,10.6) {$\mathbf{z}^{*}_t$};
+\draw[up] (6.4,11.9) -| (8.9,12.8);
+\fill[conceptUp] (6.4,11.9) circle (.07);
+\node[lab,anchor=west] at (9.0,11.9) {$\mathbf{z}^{*}_t$};
+
+% ================================================================ configured priors (grey)
+\draw[flow] (10.9,8.3) -- (10.9,12.2);
+\node[lab,anchor=east,align=right] at (10.8,10.75) {{\itshape derived from}\\{\itshape the priors, fixed}};
+
+% ================================================================ descending control (blue)
+\draw[down] (6.75,12.8) |- (12.4,12.45) |- (ctl.west);
+\node[lab] at (7.8,12.45) {$o_t$};
+\draw[flow] (12.4,12.45) -| (13.75,12.8);
+\fill[conceptDown] (12.4,12.45) circle (.07);
+\draw[down] (rec.south) |- (18.4,10.6) -- (18.4,8.8);
+\node[lab,anchor=south] at (16.6,10.6) {$D_t$};
+\draw[down] ([xshift=-6mm]pol.south) -- ([xshift=-6mm]pol.south |- ctl.north);
+\node[lab,anchor=west] at (19.15,10.8) {$P(\pi)$, $\Lambda_t$};
+\draw[down] (ctl.south) -- (ctl.south |- reg1.north);
+\node[lab,anchor=east,align=right] at (19.5,3.8) {applied at\\the next step};
+
+% ================================================================ update order
+\node[badge] at (net.north west) {1};
+\node[badge] at (reg1.north west) {1};
+\node[badge] at (rho.north west) {2};
+\node[badge] at (zs.north west) {2};
+\node[badge] at (ws.north west) {3};
+\node[badge] at (mon.north west) {4};
+\node[badge] at (rec.north west) {4};
+\node[badge] at (pol.north west) {4};
+\node[badge] at (ctl.north west) {5};
+
+% ================================================================ key
+\node[box,cfg,minimum width=.8cm,minimum height=.5cm,inner sep=0pt,draw=black!60] at (.8,-1.0) {};
+\node[anchor=west,note] at (1.4,-1.0) {Configured};
+\node[box,lrn,minimum width=.8cm,minimum height=.5cm,inner sep=0pt,draw=black!60] at (4.6,-1.0) {};
+\node[anchor=west,note] at (5.2,-1.0) {Learned};
+\node[box,minimum width=.8cm,minimum height=.5cm,inner sep=0pt,draw=black!60] at (8.0,-1.0) {};
+\node[anchor=west,note] at (8.6,-1.0) {Computed during the simulation};
+\draw[flow] (14.4,-1.0) -- (15.3,-1.0);
+\node[anchor=west,note] at (15.5,-1.0) {Within layer or configured};
+\draw[up] (.4,-1.8) -- (1.3,-1.8);
+\node[anchor=west,note] at (1.5,-1.8) {Ascending evidence (perception)};
+\draw[down] (7.6,-1.8) -- (8.5,-1.8);
+\node[anchor=west,note] at (8.7,-1.8) {Descending control (action)};
+\node[badge] at (20.0,-1.0) {n};
+\node[anchor=west,note] at (20.4,-1.0) {Update order};
+\end{tikzpicture}%
+}
+\endgroup

@@ -6,6 +6,10 @@ Code and saved runs for a three-level, active-inference-inspired model of focuse
 
 Each run per phenotype is a 12,000-step fit followed by an independent 4,000-step frozen rollout. Figures and statistics use the final 2,000 rollout steps.
 
+![Canonical cycle of focused-attention meditation](figures/fig1.png)
+
+*Fig. 1. The canonical cycle of focused-attention meditation, which the model specifies as four regimes.*
+
 ---
 
 ## Quick Start
@@ -48,12 +52,20 @@ The model runs on CPU only.
 
 ## Model
 
+![Conceptual architecture](figures/fig2.png)
+
+*Fig. 2. Conceptual architecture. Brain networks (Layer 1), thoughtseeds inferred as latent causes (Layer 2) and metacognition (Layer 3).*
+
+![Implemented model and update order](figures/fig3.png)
+
+*Fig. 3. Implemented model. Signals exchanged between adjacent layers within one timestep, numbered in update order.*
+
 - **Layer 1** (`substrate.py`, `duration.py`): a switching multivariate Ornstein-Uhlenbeck process over seven large-scale networks (DMN, VAN, DAN, FPN, VIS, SOM, LIM), with four regimes (BF, MW, MA, RA) and a Gamma dwell law per regime.
-- **Layer 2** (`thoughtseeds.py`): a switching Kalman filter that infers five thoughtseed activations and a belief over the regime from network activity.
+- **Layer 2** (`thoughtseeds.py`): a switching Kalman filter that infers the activations of four thoughtseeds and the recognition cue, and a belief over the regime, from network activity.
 - **Layer 3** (`workspace.py`, `habits.py`, `policy.py`): single-slot workspace access, monitoring clarity with stochastic monitoring checks, the lapse belief, the recognition indicator and the return policy.
 - Layers exchange signals only through the Markov blankets in `markov_blankets.py`. No layer receives the regime from another.
 
-Thoughtseeds: `breath_sensation`, `pain_discomfort`, `pending_tasks`, `recognition_cue`, `intention_to_return`.
+Thoughtseeds: `breath_sensation`, `pain_discomfort`, `pending_tasks`, `intention_to_return`. The `recognition_cue` is a monitoring signal inferred alongside them, not a thoughtseed, and never holds the workspace.
 
 ---
 
